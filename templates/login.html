@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card auth-card">
+  <h1>Login to AtomQuest Portal</h1>
+  <form method="post" action="{{ url_for('login') }}">
+    <label for="username">Username</label>
+    <input type="text" name="username" id="username" required>
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" required>
+    <button type="submit">Login</button>
+  </form>
+  <div class="hint">
+    <p>Sample accounts:</p>
+    <ul>
+      <li>Admin: admin / admin123</li>
+      <li>Manager: manager1 / manager123</li>
+      <li>Employee: employee1 / employee123</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

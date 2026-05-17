@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Manager Review</h1>
+  <p>Approve, return, or edit goals during the approval workflow.</p>
+</div>
+<section class="list-card">
+  {% if goals %}
+  <table>
+    <thead><tr><th>Employee</th><th>Title</th><th>Status</th><th>Weight</th><th>Target</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for goal in goals %}
+      <tr>
+        <td>{{ goal.owner_name }}</td>
+        <td>{{ goal.title }}</td>
+        <td>{{ goal.status }}</td>
+        <td>{{ goal.weight }}%</td>
+        <td>{{ goal.target_value }}</td>
+        <td>
+          <form method="post" action="{{ url_for('manager_action', goal_id=goal.id) }}" class="inline-form">
+            <input type="hidden" name="action" value="approve">
+            <button type="submit" class="small">Approve</button>
+          </form>
+          <form method="post" action="{{ url_for('manager_action', goal_id=goal.id) }}" class="inline-form">
+            <input type="hidden" name="action" value="return">
+            <input type="text" name="returned_reason" placeholder="Return reason" required>
+            <button type="submit" class="small warning">Return</button>
+          </form>
+          <form method="post" action="{{ url_for('manager_action', goal_id=goal.id) }}" class="inline-form">
+            <input type="hidden" name="action" value="edit">
+            <input type="number" name="weight" step="0.1" value="{{ goal.weight }}" min="10" required>
+            <input type="number" name="target_value" step="0.01" value="{{ goal.target_value }}" required>
+            <button type="submit" class="small">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No goals pending your review at this time.</p>
+  {% endif %}
+</section>
+{% endblock %}

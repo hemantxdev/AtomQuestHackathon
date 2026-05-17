@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AtomQuest Goal Portal</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <header>
+      <div class="brand"><a href="{{ url_for('dashboard') }}">AtomQuest Goal Portal</a></div>
+      {% if user %}
+      <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        {% if user.role == 'Employee' %}
+          <a href="{{ url_for('employee_goals') }}">My Goals</a>
+          <a href="{{ url_for('employee_checkins') }}">Check-ins</a>
+        {% elif user.role == 'Manager' %}
+          <a href="{{ url_for('manager_review') }}">Review Goals</a>
+          <a href="{{ url_for('manager_checkins') }}">Check-ins</a>
+        {% elif user.role == 'Admin' %}
+          <a href="{{ url_for('admin_panel') }}">Admin Panel</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+      </nav>
+      {% endif %}
+    </header>
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-container">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer>
+      <p>AtomQuest Hackathon Portal &mdash; Built to satisfy the full goal-setting, approval, and check-in lifecycle.</p>
+    </footer>
+  </body>
+</html>

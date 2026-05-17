@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Edit Goal</h1>
+  <p>Update goal details before submitting to your manager.</p>
+</div>
+<section class="form-card">
+  <form method="post" action="{{ url_for('edit_goal', goal_id=goal.id) }}">
+    <label>Title</label>
+    <input name="title" value="{{ goal.title }}" required>
+    <label>Description</label>
+    <textarea name="description">{{ goal.description }}</textarea>
+    <label>Thrust Area</label>
+    <select name="thrust_area" required>
+      {% for area in thrust_areas %}
+      <option value="{{ area }}" {% if goal.thrust_area == area %}selected{% endif %}>{{ area }}</option>
+      {% endfor %}
+    </select>
+    <label>Unit of Measurement</label>
+    <select name="uom" required>
+      {% for option in uom_options %}
+      <option value="{{ option }}" {% if goal.uom == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+    <label>Target Value</label>
+    <input type="number" step="0.01" name="target_value" value="{{ goal.target_value }}" required>
+    <label>Weightage (%)</label>
+    <input type="number" step="0.1" name="weight" value="{{ goal.weight }}" required>
+    <button type="submit" class="primary">Save Goal</button>
+  </form>
+</section>
+{% endblock %}

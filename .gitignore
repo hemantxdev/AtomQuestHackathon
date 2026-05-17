@@ -1,0 +1,4 @@
+.venv/
+portal.db
+__pycache__/
+*.pyc

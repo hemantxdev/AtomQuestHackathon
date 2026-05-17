@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Quarterly Check-ins</h1>
+  <p>Update achievement and status for approved goals.</p>
+</div>
+<section class="list-card">
+  <h2>Active Check-in Window: {{ period }}</h2>
+  {% if goals %}
+  <table>
+    <thead><tr><th>Goal</th><th>UoM</th><th>Target</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for goal in goals %}
+      <tr>
+        <td>{{ goal.title }}</td>
+        <td>{{ goal.uom }}</td>
+        <td>{{ goal.target_value }}</td>
+        <td>{{ goal.status }}</td>
+        <td>
+          {% if goal.shared_group and goal.primary_owner != user.id %}
+            Read-only shared goal
+          {% else %}
+            <a href="{{ url_for('submit_checkin', goal_id=goal.id) }}">Update</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No approved goals available for check-in yet.</p>
+  {% endif %}
+</section>
+<section class="list-card">
+  <h2>Completed Achievements</h2>
+  {% if achievements %}
+  <table>
+    <thead><tr><th>Quarter</th><th>Goal</th><th>Actual</th><th>Status</th><th>Score</th><th>Comment</th></tr></thead>
+    <tbody>
+      {% for row in achievements %}
+      <tr>
+        <td>{{ row.quarter }}</td>
+        <td>{{ row.title }}</td>
+        <td>{{ row.actual_value }}</td>
+        <td>{{ row.status }}</td>
+        <td>{{ row.progress_score }}</td>
+        <td>{{ row.comment }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No achievement updates recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

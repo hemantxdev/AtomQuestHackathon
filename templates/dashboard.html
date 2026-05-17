@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Welcome, {{ user.full_name }}</h1>
+  <p>Role: {{ user.role }} | Current period: {{ period }}</p>
+</div>
+{% if user.role == 'Employee' %}
+  <section class="overview-card">
+    <h2>My Goal Summary</h2>
+    <p>Goals created: {{ count }}</p>
+    <p>Total weightage: {{ total }}%</p>
+    {% if manager %}<p>Manager: {{ manager.full_name }}</p>{% endif %}
+  </section>
+  <section class="list-card">
+    <h2>Your Goals</h2>
+    {% if goals %}
+      <table>
+        <thead><tr><th>Title</th><th>Status</th><th>Weight</th><th>UoM</th><th>Target</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for goal in goals %}
+          <tr>
+            <td>{{ goal.title }}</td>
+            <td>{{ goal.status }}</td>
+            <td>{{ goal.weight }}%</td>
+            <td>{{ goal.uom }}</td>
+            <td>{{ goal.target_value }}</td>
+            <td>
+              {% if goal.status == 'Draft' or goal.status == 'Returned' %}
+                <a href="{{ url_for('edit_goal', goal_id=goal.id) }}">Edit</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <form method="post" action="{{ url_for('submit_goals') }}">
+        <button type="submit" class="primary">Submit Goal Sheet</button>
+      </form>
+    {% else %}
+      <p>No goals yet. Use the My Goals page to create your goals.</p>
+    {% endif %}
+  </section>
+{% elif user.role == 'Manager' %}
+  <section class="overview-card">
+    <h2>Team Overview</h2>
+    <p>Team members: {{ members|length }}</p>
+    <p>Pending approvals: {{ pending }}</p>
+    <p>Approved team goals: {{ approved }}</p>
+    <p>Review queue: {{ goals|length }} submitted or returned goals</p>
+    <p><a class="primary" href="{{ url_for('manager_share_goal') }}">Share Team KPI</a></p>
+  </section>
+  <section class="list-card">
+    <h2>Submitted Goals</h2>
+    {% if goals %}
+      <table>
+        <thead><tr><th>Employee</th><th>Title</th><th>Status</th><th>Weight</th><th>Target</th></tr></thead>
+        <tbody>
+          {% for goal in goals %}
+          <tr>
+            <td>{{ goal.owner_name }}</td>
+            <td>{{ goal.title }}</td>
+            <td>{{ goal.status }}</td>
+            <td>{{ goal.weight }}%</td>
+            <td>{{ goal.target_value }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No pending goals for review yet.</p>
+    {% endif %}
+  </section>
+{% elif user.role == 'Admin' %}
+  <section class="overview-card">
+    <h2>Admin Snapshot</h2>
+    <p>Total goals stored: {{ total_goals }}</p>
+    <p>Pending approvals: {{ pending }}</p>
+    <p>Audit records: {{ audits }}</p>
+  </section>
+  <section class="admin-actions">
+    <a class="primary" href="{{ url_for('admin_panel') }}">Go to Admin Panel</a>
+  </section>
+{% endif %}
+{% endblock %}

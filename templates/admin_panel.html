@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <h1>Admin Panel</h1>
+  <p>Manage shared goals, unlock exceptions, configure cycles, and review governance metrics.</p>
+</div>
+<section class="overview-card">
+  <h2>Active Period & Cycle Control</h2>
+  <p>Current portal period: <strong>{{ period }}</strong></p>
+  <p>Configured active period override: <strong>{{ active_period }}</strong></p>
+  <form method="post" action="{{ url_for('set_active_period') }}">
+    <label>Override Active Period</label>
+    <select name="active_period">
+      {% for label, start, end in quarter_windows %}
+      <option value="{{ label }}" {% if active_period == label %}selected{% endif %}>{{ label }} ({{ start }} - {{ end }})</option>
+      {% endfor %}
+      <option value="Closed" {% if active_period == 'Closed' %}selected{% endif %}>Closed</option>
+    </select>
+    <button type="submit" class="primary">Set Active Period</button>
+  </form>
+</section>
+<section class="overview-card">
+  <h2>Completion Dashboard</h2>
+  <p>Active employees: {{ completion.total_employees }}</p>
+  <p>Employees with approved goals: {{ completion.employees_with_goals }}</p>
+  <p>Approved goals: {{ completion.approved_goals }}</p>
+  <p>Check-in submissions for {{ period }}: {{ completion.checkins }}</p>
+  <p>Employee completion rate: {{ completion.completion_rate }}%</p>
+</section>
+<section class="overview-card">
+  <h2>Goal Distribution</h2>
+  {% if analytics %}
+  <table>
+    <thead><tr><th>Thrust Area</th><th>Draft</th><th>Submitted</th><th>Approved</th><th>Returned</th></tr></thead>
+    <tbody>
+      {% for area, status_counts in analytics.items() %}
+      <tr>
+        <td>{{ area }}</td>
+        <td>{{ status_counts.get('Draft', 0) }}</td>
+        <td>{{ status_counts.get('Submitted', 0) }}</td>
+        <td>{{ status_counts.get('Approved', 0) }}</td>
+        <td>{{ status_counts.get('Returned', 0) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No goal distribution data available yet.</p>
+  {% endif %}
+</section>
+<section class="form-card">
+  <h2>Manage Organization Hierarchy</h2>
+  <p>Update employee manager assignments and departments.</p>
+  <table>
+    <thead><tr><th>Employee</th><th>Manager</th><th>Department</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for emp in employees %}
+      <tr>
+        <td>{{ emp.full_name }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_update_user', user_id=emp.id) }}">
+            <select name="manager_id">
+              <option value="">None</option>
+              {% for mgr in managers %}
+              <option value="{{ mgr.id }}" {% if emp.manager_id == mgr.id %}selected{% endif %}>{{ mgr.full_name }}</option>
+              {% endfor %}
+            </select>
+        </td>
+        <td>
+            <input type="text" name="department" value="{{ emp.department }}">
+        </td>
+        <td>
+            <button type="submit" class="small">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="form-card">
+  <h2>Share a Departmental Goal</h2>
+  <form method="post" action="{{ url_for('share_goal') }}">
+    <label>Title</label>
+    <input name="title" required>
+    <label>Description</label>
+    <textarea name="description"></textarea>
+    <label>Thrust Area</label>
+    <select name="thrust_area" required>
+      {% for area in ['Revenue Growth', 'Customer Experience', 'Operational Excellence', 'Innovation', 'People & Culture'] %}
+      <option value="{{ area }}">{{ area }}</option>
+      {% endfor %}
+    </select>
+    <label>Unit of Measurement</label>
+    <select name="uom" required>
+      {% for option in ['Numeric', '%', 'Timeline', 'Zero-based'] %}
+      <option value="{{ option }}">{{ option }}</option>
+      {% endfor %}
+    </select>
+    <label>Target Value</label>
+    <input type="number" step="0.01" name="target_value" required>
+    <label>Weightage (%)</label>
+    <input type="number" step="0.1" name="weight" required>
+    <label>Recipients</label>
+    <select name="recipients" multiple required>
+      {% for emp in employees %}
+      <option value="{{ emp.id }}">{{ emp.full_name }} ({{ emp.department }})</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="primary">Share Goal</button>
+  </form>
+</section>
+<section class="list-card">
+  <h2>All Goals</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Owner</th><th>Title</th><th>Status</th><th>Weight</th><th>Locked</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for goal in goals %}
+      <tr>
+        <td>{{ goal.id }}</td>
+        <td>{{ goal.owner_name }}</td>
+        <td>{{ goal.title }}</td>
+        <td>{{ goal.status }}</td>
+        <td>{{ goal.weight }}%</td>
+        <td>{{ 'Yes' if goal.locked else 'No' }}</td>
+        <td>
+          {% if goal.locked %}
+          <form method="post" action="{{ url_for('unlock_goal', goal_id=goal.id) }}">
+            <button type="submit" class="small">Unlock</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="list-card">
+  <h2>Audit Trail</h2>
+  {% if audits %}
+  <table>
+    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Object</th><th>Message</th></tr></thead>
+    <tbody>
+      {% for row in audits %}
+      <tr>
+        <td>{{ row.timestamp }}</td>
+        <td>{{ row.actor_name }}</td>
+        <td>{{ row.action }}</td>
+        <td>{{ row.object_type }}{{ ' ' ~ row.object_id if row.object_id }}</td>
+        <td>{{ row.message }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No audit records yet.</p>
+  {% endif %}
+</section>
+<section class="admin-actions">
+  <a class="primary" href="{{ url_for('export_report') }}">Export Achievement Report (CSV)</a>
+</section>
+{% endblock %}
